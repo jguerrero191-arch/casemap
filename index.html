@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Auto-Structured Market Map</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Consulting Workflow MVP</p>
+          <h1>Auto-Structured Market Map</h1>
+          <p class="hero-text">
+            Structure messy market evidence into a clear market map, pressure-test
+            the logic, and export a slide-ready storyline for a client-facing brief.
+          </p>
+        </div>
+
+        <div class="hero-stack">
+          <div class="hero-card">
+            <p class="metric-label">Decision bar</p>
+            <p class="metric-value">Under 10 minutes</p>
+            <p class="metric-footnote">
+              Prompt to deck-usable first draft with sources, segments, trends,
+              and open questions.
+            </p>
+          </div>
+
+          <div class="hero-card muted-card">
+            <p class="metric-label">Built for</p>
+            <p class="metric-value smaller">Consultants and analysts</p>
+            <p class="metric-footnote">
+              Paste evidence, draft the structure, then sharpen the story before
+              it goes into slides.
+            </p>
+          </div>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="panel input-panel">
+          <div class="panel-header">
+            <div>
+              <p class="section-label">Input</p>
+              <h2>Frame the market</h2>
+            </div>
+            <button id="resetSessionBtn" class="ghost-btn" type="button">
+              Reset session
+            </button>
+          </div>
+
+          <div class="sample-strip">
+            <button class="sample-chip" data-pack="ev_charging" type="button">
+              EV charging
+            </button>
+            <button class="sample-chip" data-pack="industrial_heat_pumps" type="button">
+              Industrial heat pumps
+            </button>
+            <button class="sample-chip" data-pack="ai_rcm" type="button">
+              AI revenue cycle
+            </button>
+          </div>
+
+          <div id="autosaveStatus" class="status-pill">
+            Session autosaves locally.
+          </div>
+          <div id="inputFeedback" class="feedback hidden"></div>
+
+          <form id="marketForm" class="market-form" novalidate>
+            <label>
+              Industry
+              <input
+                id="industry"
+                name="industry"
+                type="text"
+                placeholder="EV charging infrastructure"
+                required
+              />
+            </label>
+
+            <label>
+              Geography
+              <input
+                id="geography"
+                name="geography"
+                type="text"
+                placeholder="North America"
+              />
+            </label>
+
+            <label>
+              Focus
+              <input
+                id="focus"
+                name="focus"
+                type="text"
+                placeholder="Commercial and fleet"
+              />
+            </label>
+
+            <label>
+              Client question
+              <textarea
+                id="clientQuestion"
+                name="clientQuestion"
+                placeholder="Where should a client focus if they want the most defensible growth?"
+              ></textarea>
+            </label>
+
+            <fieldset class="lens-fieldset">
+              <legend>Segmentation lens</legend>
+              <div class="lens-grid">
+                <label class="lens-option">
+                  <input type="radio" name="lens" value="product" checked />
+                  <span>By product</span>
+                </label>
+                <label class="lens-option">
+                  <input type="radio" name="lens" value="customer" />
+                  <span>By customer</span>
+                </label>
+                <label class="lens-option">
+                  <input type="radio" name="lens" value="value_chain" />
+                  <span>By value chain</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <label>
+              Paste research notes
+              <textarea
+                id="rawNotes"
+                name="rawNotes"
+                placeholder="Paste bullets, call notes, report excerpts, or analyst observations here. The tool will use them as structured evidence."
+              ></textarea>
+            </label>
+
+            <section class="source-builder">
+              <div class="section-header compact">
+                <div>
+                  <p class="section-label">Evidence Builder</p>
+                  <h3>Add a source</h3>
+                </div>
+                <button id="addSourceBtn" class="ghost-btn" type="button">
+                  Add source
+                </button>
+              </div>
+
+              <div class="builder-grid">
+                <label>
+                  Source title
+                  <input
+                    id="sourceTitle"
+                    type="text"
+                    placeholder="ChargePoint fleet overview"
+                  />
+                </label>
+
+                <label>
+                  Source URL
+                  <input
+                    id="sourceUrl"
+                    type="url"
+                    placeholder="https://example.com"
+                  />
+                </label>
+
+                <label>
+                  Source type
+                  <select id="sourceType">
+                    <option value="company_site">Company site</option>
+                    <option value="industry_report">Industry report</option>
+                    <option value="news">News</option>
+                    <option value="expert_call">Expert call</option>
+                    <option value="public_filing">Public filing</option>
+                    <option value="trade_association">Trade association</option>
+                  </select>
+                </label>
+
+                <label class="builder-span">
+                  Evidence snippet
+                  <textarea
+                    id="sourceSnippet"
+                    placeholder="Paste the relevant excerpt or your takeaway from the source."
+                  ></textarea>
+                </label>
+              </div>
+            </section>
+
+            <section class="workbench">
+              <div class="section-header compact">
+                <div>
+                  <p class="section-label">Evidence Workbench</p>
+                  <h3>Curated sources</h3>
+                </div>
+                <p id="sourceCountBadge" class="badge-counter">0 sources</p>
+              </div>
+
+              <div id="sourceWorkbench" class="source-workbench"></div>
+            </section>
+
+            <div class="form-actions">
+              <button class="primary-btn" type="submit">
+                Generate consultant brief
+              </button>
+            </div>
+          </form>
+
+          <div class="callout">
+            <p class="callout-title">Best practice</p>
+            <p>
+              This version is strongest when you feed it curated source snippets,
+              call notes, or report takeaways. It then structures the ambiguity,
+              surfaces overlap, and turns the output into a clearer story.
+            </p>
+          </div>
+        </section>
+
+        <section class="panel output-panel">
+          <div class="panel-header">
+            <div>
+              <p class="section-label">Output</p>
+              <h2>Consultant-ready market map</h2>
+            </div>
+            <div class="toolbar">
+              <button id="copyBriefBtn" class="ghost-btn" type="button">
+                Copy brief
+              </button>
+              <button id="exportBriefBtn" class="ghost-btn" type="button">
+                Export brief
+              </button>
+              <button id="exportMarkdownBtn" class="ghost-btn" type="button">
+                Export Markdown
+              </button>
+              <button id="exportJsonBtn" class="ghost-btn" type="button">
+                Export JSON
+              </button>
+            </div>
+          </div>
+
+          <div id="emptyState" class="empty-state">
+            <p>
+              Add an industry and some evidence, or load a sample pack to start a
+              structured market map.
+            </p>
+          </div>
+
+          <div id="results" class="results hidden">
+            <div id="dirtyBanner" class="feedback warn hidden">
+              Inputs changed since the last run. Regenerate to refresh the slide-ready output.
+            </div>
+
+            <section class="summary-card">
+              <div>
+                <p class="section-label">Market summary</p>
+                <h2 id="marketTitle"></h2>
+                <textarea id="marketDescription" class="summary-textarea"></textarea>
+              </div>
+
+              <div class="summary-meta">
+                <div>
+                  <p class="meta-label">Lens</p>
+                  <p id="marketLens" class="meta-value"></p>
+                </div>
+                <div>
+                  <p class="meta-label">Confidence</p>
+                  <p id="confidenceBadge" class="meta-value"></p>
+                </div>
+                <div>
+                  <p class="meta-label">Evidence coverage</p>
+                  <p id="evidenceCoverage" class="meta-value"></p>
+                </div>
+                <div>
+                  <p class="meta-label">Generated</p>
+                  <p id="generatedAt" class="meta-value"></p>
+                </div>
+              </div>
+            </section>
+
+            <section class="briefing-grid">
+              <article class="brief-card">
+                <p class="section-label">Executive readout</p>
+
+                <label>
+                  Headline
+                  <textarea id="marketHeadline" class="compact-textarea"></textarea>
+                </label>
+
+                <label>
+                  Client implication
+                  <textarea id="marketImplication" class="compact-textarea"></textarea>
+                </label>
+              </article>
+
+              <article class="brief-card">
+                <div class="section-header compact">
+                  <div>
+                    <p class="section-label">Pressure test</p>
+                    <h3>Open questions</h3>
+                  </div>
+                  <button id="addQuestionBtn" class="ghost-btn" type="button">
+                    Add question
+                  </button>
+                </div>
+
+                <div id="openQuestionsList" class="editable-list"></div>
+              </article>
+            </section>
+
+            <section class="validation-row">
+              <article class="validation-card">
+                <p class="section-label">Validation</p>
+                <ul id="validationList" class="validation-list"></ul>
+              </article>
+
+              <article class="validation-card">
+                <p class="section-label">Sources used</p>
+                <div id="sourceList" class="source-list-grid"></div>
+              </article>
+            </section>
+
+            <section>
+              <div class="section-header">
+                <div>
+                  <p class="section-label">Segments</p>
+                  <h3>Primary market structure</h3>
+                </div>
+                <button id="addSegmentBtn" class="ghost-btn" type="button">
+                  Add segment
+                </button>
+              </div>
+
+              <div id="segmentsGrid" class="segments-grid"></div>
+            </section>
+
+            <section class="detail-grid">
+              <article>
+                <div class="section-header">
+                  <div>
+                    <p class="section-label">Value chain</p>
+                    <h3>Upstream to downstream</h3>
+                  </div>
+                  <button id="addStageBtn" class="ghost-btn" type="button">
+                    Add stage
+                  </button>
+                </div>
+
+                <div id="valueChainList" class="value-chain-list"></div>
+              </article>
+
+              <article>
+                <div class="section-header">
+                  <div>
+                    <p class="section-label">Trends</p>
+                    <h3>What is moving</h3>
+                  </div>
+                  <button id="addTrendBtn" class="ghost-btn" type="button">
+                    Add trend
+                  </button>
+                </div>
+
+                <div id="trendsList" class="trends-list"></div>
+              </article>
+            </section>
+
+            <section>
+              <div class="section-header">
+                <div>
+                  <p class="section-label">Implications</p>
+                  <h3>What a consultant should say next</h3>
+                </div>
+                <button id="addImplicationBtn" class="ghost-btn" type="button">
+                  Add implication
+                </button>
+              </div>
+
+              <div id="implicationsList" class="editable-list"></div>
+            </section>
+
+            <section>
+              <div class="section-header">
+                <div>
+                  <p class="section-label">Slide outline</p>
+                  <h3>Deck-ready storyline</h3>
+                </div>
+              </div>
+
+              <div id="slideOutlineList" class="slide-outline-list"></div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
